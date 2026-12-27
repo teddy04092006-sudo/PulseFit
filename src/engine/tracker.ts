@@ -1,4 +1,4 @@
-import type { DailySummary, HabitTask, WorkoutCategory } from './types';
+import type { DailySummary, HabitTask, WeeklySummary, WorkoutCategory } from './types';
 
 export function createDefaultHabits(): HabitTask[] {
   return [
@@ -79,6 +79,31 @@ export function calculateStreak(completedDates: string[], referenceDate: string)
   return streak;
 }
 
+/** Aggregate workout metrics across the 7-day window ending at `endDate` (YYYY-MM-DD). */
+export function getWeeklySummary(habits: HabitTask[], endDate: string): WeeklySummary {
+  const cursor = new Date(`${endDate}T00:00:00Z`);
+  let totalCheckins = 0;
+  let totalCaloriesBurned = 0;
+  let totalMinutesActive = 0;
+  let rateSum = 0;
+
+  for (let i = 0; i < 7; i++) {
+    const iso = cursor.toISOString().slice(0, 10);
+    const day = getDailySummary(habits, iso);
+    totalCheckins += day.completedCount;
+    totalCaloriesBurned += day.caloriesBurned;
+    totalMinutesActive += day.minutesActive;
+    rateSum += day.completionRate;
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+
+  return {
+    endDate,
+    totalCheckins,
+    totalCaloriesBurned,
+    totalMinutesActive,
+    averageCompletionRate: Math.round(rateSum / 7),
+  };
 export function addHabit(
   habits: HabitTask[],
   title: string,

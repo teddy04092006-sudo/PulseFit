@@ -6,6 +6,7 @@ import {
   createDefaultHabits,
   filterHabitsByCategory,
   getDailySummary,
+  getWeeklySummary,
   toggleHabitForDate,
 } from '../src/engine/tracker.ts';
 
@@ -37,6 +38,17 @@ describe('PulseFit tracker engine', () => {
     assert.equal(calculateStreak(['2026-12-25'], '2026-12-26'), 0);
   });
 
+  it('aggregates 7-day weekly summary metrics', () => {
+    let habits = createDefaultHabits();
+    habits = toggleHabitForDate(habits, 'badminton-session', '2026-12-26');
+    habits = toggleHabitForDate(habits, 'badminton-session', '2026-12-27');
+    habits = toggleHabitForDate(habits, 'core-strength', '2026-12-27');
+
+    const weekly = getWeeklySummary(habits, '2026-12-27');
+    assert.equal(weekly.totalCheckins, 3);
+    assert.equal(weekly.totalCaloriesBurned, 780);
+    assert.equal(weekly.totalMinutesActive, 110);
+    assert.equal(weekly.averageCompletionRate, 11);
   it('adds custom habits and filters by workout category', () => {
     const initial = createDefaultHabits();
     const updated = addHabit(initial, 'Morning Run', 'cardio', 30, 260);
