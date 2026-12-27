@@ -1,4 +1,4 @@
-import type { DailySummary, HabitTask, WeeklySummary } from './types';
+import type { DailySummary, HabitTask, WeeklySummary, WorkoutCategory } from './types';
 
 export function createDefaultHabits(): HabitTask[] {
   return [
@@ -104,4 +104,31 @@ export function getWeeklySummary(habits: HabitTask[], endDate: string): WeeklySu
     totalMinutesActive,
     averageCompletionRate: Math.round(rateSum / 7),
   };
+export function addHabit(
+  habits: HabitTask[],
+  title: string,
+  category: WorkoutCategory,
+  targetMinutes: number,
+  caloriesEstimate: number
+): HabitTask[] {
+  const id = `${category}-${Date.now()}-${habits.length + 1}`;
+  return [
+    ...habits,
+    {
+      id,
+      title: title.trim(),
+      category,
+      targetMinutes: Math.max(1, targetMinutes),
+      caloriesEstimate: Math.max(0, caloriesEstimate),
+      completedDates: [],
+    },
+  ];
+}
+
+export function filterHabitsByCategory(
+  habits: HabitTask[],
+  category: WorkoutCategory | 'all'
+): HabitTask[] {
+  if (category === 'all') return habits;
+  return habits.filter((h) => h.category === category);
 }
