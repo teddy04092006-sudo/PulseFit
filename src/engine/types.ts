@@ -17,3 +17,11 @@ export interface DailySummary {
   caloriesBurned: number;
   minutesActive: number;
 }
+
+export interface WeeklySummary {
+  endDate: string;
+  totalCheckins: number;
+  totalCaloriesBurned: number;
+  totalMinutesActive: number;
+  averageCompletionRate: number;
+}
