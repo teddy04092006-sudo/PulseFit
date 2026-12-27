@@ -1,8 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  addHabit,
   calculateStreak,
   createDefaultHabits,
+  filterHabitsByCategory,
   getDailySummary,
   toggleHabitForDate,
 } from '../src/engine/tracker.ts';
@@ -33,5 +35,15 @@ describe('PulseFit tracker engine', () => {
     assert.equal(calculateStreak(dates, '2026-12-26'), 4);
     assert.equal(calculateStreak(['2026-12-24', '2026-12-26'], '2026-12-26'), 1);
     assert.equal(calculateStreak(['2026-12-25'], '2026-12-26'), 0);
+  });
+
+  it('adds custom habits and filters by workout category', () => {
+    const initial = createDefaultHabits();
+    const updated = addHabit(initial, 'Morning Run', 'cardio', 30, 260);
+    assert.equal(updated.length, initial.length + 1);
+
+    const cardioOnly = filterHabitsByCategory(updated, 'cardio');
+    assert.equal(cardioOnly.length, 2);
+    assert.equal(filterHabitsByCategory(updated, 'all').length, updated.length);
   });
 });
